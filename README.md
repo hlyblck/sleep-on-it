@@ -76,6 +76,7 @@ From then on, AltStore or SideStore re-signs the app before the 7 days are up. I
 | Decide early | Swipe right for **Bought**, swipe left for **Skip**. Skipping early still counts as saved. |
 | Fix the name, price, link or photo | Swipe left → **Edit** (or long-press → **Edit**). The countdown never changes; to restart it, add the item again. |
 | Undo a decision | Tap **Undo** on the item, or swipe right. It goes back to waiting with its original countdown. |
+| Reset your saved total | Tap the circular reset button on the savings card, then confirm. |
 | Delete | Swipe left → **Delete** |
 | Send feedback or request a feature | Tap **ⓘ** in the top left → **Send feedback** |
 

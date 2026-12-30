@@ -6,12 +6,18 @@ struct ContentView: View {
     @State private var showingAdd = false
     @State private var editing: WishItem?
     @State private var showingAbout = false
+    @State private var showingResetConfirmation = false
 
     var body: some View {
         NavigationStack {
             List {
                 Section {
-                    SavingsHeader(total: store.totalSaved, count: store.skippedCount)
+                    SavingsHeader(
+                        total: store.totalSaved,
+                        count: store.skippedCount,
+                        lastResetDate: store.lastResetDate,
+                        onReset: { showingResetConfirmation = true }
+                    )
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
@@ -74,6 +80,18 @@ struct ContentView: View {
                     editing = nil
                 }
             }
+            .confirmationDialog(
+                "Reset saved total?",
+                isPresented: $showingResetConfirmation,
+                titleVisibility: .visible
+            ) {
+                Button("Reset saved total", role: .destructive) {
+                    withAnimation { store.reset() }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("The displayed savings and skipped count will start over at zero.")
+            }
         }
     }
 
@@ -131,6 +149,13 @@ struct ContentView: View {
 struct SavingsHeader: View {
     let total: Double
     let count: Int
+    let lastResetDate: Date?
+    let onReset: () -> Void
+
+    private var resetDateText: String {
+        let date = lastResetDate ?? Date()
+        return date.formatted(.dateTime.month(.abbreviated).day().year())
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -141,9 +166,20 @@ struct SavingsHeader: View {
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
                 .contentTransition(.numericText())
-            Text(count == 1 ? "1 thing skipped" : "\(count) things skipped")
-                .font(.footnote)
-                .foregroundStyle(.white.opacity(0.8))
+            HStack(alignment: .center, spacing: 8) {
+                Text(count == 1 ? "1 thing skipped since \(resetDateText)" : "\(count) things skipped since \(resetDateText)")
+                    .font(.footnote)
+                    .foregroundStyle(.white.opacity(0.8))
+                Spacer(minLength: 4)
+                Button(action: onReset) {
+                    Image(systemName: "arrow.counterclockwise")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 32, height: 32)
+                        .background(.white.opacity(0.16), in: Circle())
+                }
+                .accessibilityLabel("Reset saved total")
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(20)
